@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аделина Миллер · Обучение нейрокреаторов</title>
+
+<!-- Шрифты из Google Fonts: Yeseva One (заголовки) + Comfortaa (текст), оба с кириллицей -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Comfortaa:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* ── Палитра «Полночь» · тёмный люкс ── */
+    --bg:         #08090E;   /* глубокий чёрный — основной фон */
+    --surface:    #191A2E;   /* тёмный индиго — карточки */
+    --accent:     #12C2E9;   /* голубой акцент */
+    --mint:       #C471F5;   /* фиолетовый — заголовки, ссылки, акценты */
+    --mint-deep:  #12C2E9;   /* голубой для градиентов */
+    --ink:        #E8E8F2;   /* светло-лавандовый — основной текст */
+    --ink-soft:   #A6A6C8;   /* приглушённый лавандовый текст */
+    --white:      #ffffff;
+    --grad-btn:   linear-gradient(135deg, #C471F5 0%, #12C2E9 100%);
+    --grad-hero:  radial-gradient(120% 90% at 50% 0%, #221d44 0%, #14122a 40%, #08090E 75%);
+    --shadow:     24px 24px 60px rgba(0,0,0,.5);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    font-family:'Comfortaa', sans-serif;
+    font-weight:400;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.75;
+    overflow-x:hidden;
+    position:relative;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{ font-family:'Yeseva One', serif; font-weight:400; line-height:1.15; letter-spacing:.5px; }
+
+  .accent-word{ color:var(--mint); }
+
+  a{ color:var(--mint); text-decoration:none; transition:color .25s ease; }
+  a:hover{ color:var(--ink); }
+
+  /* ── Мягко переливающийся фон: дрейфующие мятные пятна ── */
+  .blob{
+    position:fixed; border-radius:50%; filter:blur(90px);
+    opacity:.4; z-index:-2; pointer-events:none;
+  }
+  .blob-1{ width:46vw; height:46vw; background:#C471F5; top:-12vw; left:-10vw; animation:drift1 22s ease-in-out infinite; }
+  .blob-2{ width:38vw; height:38vw; background:#12C2E9; bottom:-14vw; right:-8vw; animation:drift2 26s ease-in-out infinite; }
+  .blob-3{ width:32vw; height:32vw; background:#7a4fff; top:40%; left:55%; animation:drift3 30s ease-in-out infinite; }
+
+  @keyframes drift1{ 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(6vw,4vw) scale(1.12)} }
+  @keyframes drift2{ 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-5vw,-3vw) scale(1.08)} }
+  @keyframes drift3{ 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-4vw,5vw) scale(1.15)} }
+
+  /* ── Канвас с падающими звёздочками ── */
+  #stars{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+
+  /* ── Контейнер: побольше воздуха ── */
+  .wrap{ width:min(1080px, 90vw); margin-inline:auto; }
+
+  /* ── Шапка ── */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(12px);
+    background:rgba(8,9,14,.72);
+    border-bottom:1px solid rgba(196,113,245,.16);
+  }
+  .nav{ display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+  .logo{
+    font-family:'Yeseva One', serif; font-size:1.35rem; color:var(--ink);
+    display:flex; align-items:center; gap:10px; letter-spacing:.5px;
+  }
+  .logo .dot{ width:11px; height:11px; border-radius:50%; background:var(--mint); box-shadow:0 0 0 4px rgba(196,113,245,.25); }
+  .menu{ display:flex; gap:38px; list-style:none; font-size:.95rem; }
+  .menu a{ color:var(--ink-soft); position:relative; }
+  .menu a::after{
+    content:''; position:absolute; left:0; bottom:-6px; height:2px; width:0;
+    background:var(--mint); border-radius:2px; transition:width .3s ease;
+  }
+  .menu a:hover{ color:var(--mint); }
+  .menu a:hover::after{ width:100%; }
+  .burger{ display:none; }
+
+  /* ── Кнопки ── */
+  .btn{
+    display:inline-flex; align-items:center; gap:12px;
+    font-family:'Comfortaa', sans-serif; font-weight:500; font-size:1.02rem;
+    padding:18px 40px; border-radius:50px; cursor:pointer; border:none;
+    background:var(--grad-btn); color:var(--white);
+    box-shadow:0 12px 34px rgba(196,113,245,.35);
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s ease, filter .3s ease;
+  }
+  .btn:hover{
+    transform:translateY(-3px) scale(1.04);
+    filter:brightness(1.08) saturate(1.1);
+    box-shadow:0 18px 48px rgba(18,194,233,.5), 0 0 34px rgba(196,113,245,.6);
+  }
+  .btn .arrow{ transition:transform .3s ease; }
+  .btn:hover .arrow{ transform:translateX(5px); }
+
+  .btn-ghost{ background:transparent; box-shadow:none; border:1.8px solid var(--mint); color:var(--mint); }
+  .btn-ghost:hover{ background:var(--mint); color:var(--white); border-color:var(--mint); filter:none; }
+
+  /* ── Первый экран ── */
+  .hero{ padding:130px 0 120px; text-align:center; background:var(--grad-hero); }
+  .eyebrow{
+    display:inline-block; font-size:.82rem; letter-spacing:3px; text-transform:uppercase;
+    color:var(--white); padding:9px 22px; border-radius:50px;
+    background:var(--grad-btn); box-shadow:0 8px 22px rgba(196,113,245,.4);
+    margin-bottom:34px;
+  }
+  .hero h1{ font-size:clamp(2.6rem, 6.5vw, 5rem); margin-bottom:30px; color:var(--ink); }
+  .accent-word{
+    background:var(--grad-btn); -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:var(--mint);
+  }
+  .hero p.lead{
+    font-size:clamp(1.05rem, 2.4vw, 1.4rem); color:var(--ink-soft); font-weight:300;
+    max-width:640px; margin:0 auto 50px; line-height:1.7;
+  }
+
+  /* ── Секции ── */
+  section{ padding:100px 0; }
+  .section-tag{
+    font-size:.82rem; letter-spacing:3px; text-transform:uppercase; color:var(--mint);
+    margin-bottom:18px; display:block;
+  }
+
+  /* ── О себе ── */
+  .about{ display:grid; grid-template-columns:1.1fr 1fr; gap:70px; align-items:center; }
+  .about h2{ font-size:clamp(2rem,4vw,3rem); color:var(--ink); margin-bottom:26px; }
+  .about p{ font-size:1.12rem; color:var(--ink-soft); font-weight:300; }
+  .stats{ display:flex; flex-direction:column; gap:26px; }
+  .stat{
+    background:var(--surface); border-radius:26px; padding:38px 40px;
+    box-shadow:var(--shadow); border:1px solid rgba(196,113,245,.16);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+  }
+  .stat:hover{ transform:translateY(-6px); box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 30px rgba(196,113,245,.22); }
+  .stat .num{ font-family:'Yeseva One', serif; font-size:3.2rem; color:var(--mint); line-height:1; }
+  .stat .label{ font-size:1rem; color:var(--ink-soft); margin-top:10px; font-weight:300; }
+
+  /* ── Призыв к действию ── */
+  .cta{ text-align:center; }
+  .cta-card{
+    background:linear-gradient(135deg, rgba(196,113,245,.22), rgba(18,194,233,.14)), var(--surface);
+    border:1px solid rgba(196,113,245,.28);
+    border-radius:40px; padding:90px 50px; box-shadow:var(--shadow);
+    backdrop-filter:blur(6px);
+  }
+  .cta-card h2{ font-size:clamp(2rem,4.5vw,3.4rem); color:var(--ink); margin-bottom:22px; }
+  .cta-card p{ font-size:1.1rem; color:var(--ink-soft); font-weight:300; max-width:520px; margin:0 auto 44px; }
+  .cta-buttons{ display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+
+  /* ── Подвал ── */
+  footer{ padding:70px 0 50px; border-top:1px solid rgba(196,113,245,.16); text-align:center; }
+  footer .logo{ justify-content:center; margin-bottom:22px; }
+  .footer-links{ display:flex; gap:30px; justify-content:center; flex-wrap:wrap; margin-bottom:30px; font-size:1rem; }
+  .footer-links a{ color:var(--ink-soft); }
+  .footer-links a:hover{ color:var(--mint); }
+  .copyright{ font-size:.88rem; color:var(--ink-soft); opacity:.7; }
+  .heart{ color:var(--mint); }
+
+  /* ── Появление при прокрутке ── */
+  .reveal{ opacity:0; transform:translateY(40px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+  .reveal.visible{ opacity:1; transform:none; }
+  .reveal.d1{ transition-delay:.12s; }
+  .reveal.d2{ transition-delay:.24s; }
+  .reveal.d3{ transition-delay:.36s; }
+
+  /* ── Мобильные ── */
+  @media(max-width:760px){
+    .menu{
+      position:fixed; inset:0 0 0 auto; width:74%; max-width:320px;
+      flex-direction:column; gap:28px; background:var(--bg);
+      padding:110px 38px; box-shadow:-20px 0 60px rgba(0,0,0,.6);
+      transform:translateX(100%); transition:transform .4s cubic-bezier(.2,.8,.2,1);
+      z-index:40;
+    }
+    .menu.open{ transform:none; }
+    .burger{
+      display:flex; flex-direction:column; gap:6px; background:none; border:none;
+      cursor:pointer; z-index:60; padding:6px;
+    }
+    .burger span{ width:26px; height:2.5px; background:var(--mint); border-radius:3px; transition:.3s; }
+    .burger.active span:nth-child(1){ transform:translateY(8.5px) rotate(45deg); }
+    .burger.active span:nth-child(2){ opacity:0; }
+    .burger.active span:nth-child(3){ transform:translateY(-8.5px) rotate(-45deg); }
+    .about{ grid-template-columns:1fr; gap:40px; }
+    section{ padding:70px 0; }
+    .hero{ padding:80px 0 70px; }
+    .cta-card{ padding:60px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Переливающийся фон -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- Мягкое плавающее свечение -->
+<canvas id="stars"></canvas>
+
+<!-- ШАПКА -->
+<header>
+  <div class="wrap nav">
+    <div class="logo"><span class="dot"></span>Аделина&nbsp;Миллер</div>
+    <ul class="menu" id="menu">
+      <li><a href="#about">О себе</a></li>
+      <li><a href="#reviews">Отзывы</a></li>
+      <li><a href="#contacts">Контакты</a></li>
+    </ul>
+    <button class="burger" id="burger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ПЕРВЫЙ ЭКРАН -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow reveal">✦ нейрокреаторство</span>
+    <h1 class="reveal d1">Обучение <span class="accent-word">нейрокреаторов</span></h1>
+    <p class="lead reveal d2">Научу создавать фото, видео, делать монтаж и собирать своих GPT-агентов.</p>
+    <!-- Кнопка ведёт на канал с отзывами. Замени ссылку на свой канал, когда он будет готов -->
+    <a href="https://t.me/adelin_miller" target="_blank" rel="noopener" class="btn reveal d3">
+      Прочитать отзывы <span class="arrow">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- О СЕБЕ -->
+<section id="about">
+  <div class="wrap about">
+    <div class="reveal">
+      <span class="section-tag">О себе</span>
+      <h2>Помогаю освоить нейросети с нуля</h2>
+      <p>Занимаюсь нейрокреаторством более трёх лет и за это время выпустила больше тысячи учеников. Объясняю просто, по делу и так, чтобы результат был уже на первых занятиях.</p>
+    </div>
+    <div class="stats">
+      <div class="stat reveal d1">
+        <div class="num" data-count="3" data-suffix=" года">0</div>
+        <div class="label">в нейрокреаторстве</div>
+      </div>
+      <div class="stat reveal d2">
+        <div class="num" data-count="1000" data-suffix="+">0</div>
+        <div class="label">выпущенных учеников</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ОТЗЫВЫ / ПРИЗЫВ К ДЕЙСТВИЮ -->
+<section id="reviews" class="cta">
+  <div class="wrap">
+    <div class="cta-card reveal">
+      <span class="section-tag">Давай начнём</span>
+      <h2>Хочешь так же?</h2>
+      <p>Загляни в Telegram — там отзывы учеников, примеры работ и всё, чтобы начать создавать вместе со мной.</p>
+      <div class="cta-buttons">
+        <a href="https://t.me/adelin_miller" target="_blank" rel="noopener" class="btn">
+          Написать в Telegram <span class="arrow">→</span>
+        </a>
+        <!-- Замени на ссылку канала с отзывами, когда он будет готов -->
+        <a href="https://t.me/adelin_miller" target="_blank" rel="noopener" class="btn btn-ghost">
+          Читать отзывы
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПОДВАЛ -->
+<footer id="contacts">
+  <div class="wrap">
+    <div class="logo"><span class="dot"></span>Аделина&nbsp;Миллер</div>
+    <div class="footer-links">
+      <a href="#about">О себе</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="https://t.me/adelin_miller" target="_blank" rel="noopener">Telegram @adelin_miller</a>
+    </div>
+    <p class="copyright">© 2026 Аделина Миллер · сделано с <span class="heart">♥</span> к нейрокреаторству</p>
+  </div>
+</footer>
+
+<script>
+  /* ── Бургер-меню ── */
+  const burger = document.getElementById('burger');
+  const menu   = document.getElementById('menu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('active');
+    menu.classList.toggle('open');
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('active');
+    menu.classList.remove('open');
+  }));
+
+  /* ── Появление блоков при прокрутке ── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){
+        e.target.classList.add('visible');
+        if (e.target.querySelector('[data-count]') || e.target.hasAttribute('data-count')) {
+          // запускаем счётчики внутри появившегося блока
+        }
+      }
+    });
+  }, { threshold: 0.18 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ── Счётчики цифр ── */
+  const countEls = document.querySelectorAll('[data-count]');
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){
+        const el = e.target;
+        const target = +el.dataset.count;
+        const suffix = el.dataset.suffix || '';
+        const dur = 1600;
+        const start = performance.now();
+        function tick(now){
+          const p = Math.min((now - start) / dur, 1);
+          const eased = 1 - Math.pow(1 - p, 3); // плавное замедление
+          el.textContent = Math.floor(eased * target) + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = target + suffix;
+        }
+        requestAnimationFrame(tick);
+        countObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  countEls.forEach(el => countObserver.observe(el));
+
+  /* ── Мягкое плавающее свечение (боке) ── */
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    const count = Math.min(34, Math.floor(W / 46));
+    stars = Array.from({length: count}, makeOrb);
+  }
+  function makeOrb(){
+    const palette = ['196,113,245', '18,194,233'];
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 26 + 8,
+      speed: Math.random() * 0.35 + 0.12,
+      drift: (Math.random() - 0.5) * 0.2,
+      alpha: Math.random() * 0.18 + 0.05,
+      tw: Math.random() * 0.012 + 0.004,
+      phase: Math.random() * Math.PI * 2,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    };
+  }
+  function drawOrb(s){
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
+    g.addColorStop(0, `rgba(${s.color},${s.alpha})`);
+    g.addColorStop(1, `rgba(${s.color},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function animate(){
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.y -= s.speed;            // мягко поднимаются вверх
+      s.x += s.drift;
+      s.phase += s.tw;
+      s.alpha = 0.05 + Math.abs(Math.sin(s.phase)) * 0.16;
+      if (s.y < -s.r){ s.y = H + s.r; s.x = Math.random() * W; }
+      if (s.x > W + s.r) s.x = -s.r;
+      if (s.x < -s.r) s.x = W + s.r;
+      drawOrb(s);
+    });
+    requestAnimationFrame(animate);
+  }
+  resize();
+  animate();
+  window.addEventListener('resize', resize);
+</script>
+</body>
+</html>
